@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trazado — Constructor de planos 2D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <p class="eyebrow">Herramienta de trazado arquitectónico</p>
+    <h1>Trazado</h1>
+    <p class="tagline">Construye un plano 2D y observa, en tiempo real, qué tan estable es cada pieza según cómo la apoyes.</p>
+  </div>
+  <div class="corner-mark tl" aria-hidden="true"></div>
+  <div class="corner-mark tr" aria-hidden="true"></div>
+  <div class="corner-mark bl" aria-hidden="true"></div>
+  <div class="corner-mark br" aria-hidden="true"></div>
+</header>
+
+<main>
+
+  <!-- ============ SECCIÓN 1: INSTRUCCIONES ============ -->
+  <section id="instrucciones" class="panel instructions" aria-labelledby="instrucciones-titulo">
+    <div class="panel-heading">
+      <span class="panel-index">01</span>
+      <h2 id="instrucciones-titulo">Cómo funciona</h2>
+    </div>
+
+    <div class="instructions-grid">
+
+      <ol class="steps">
+        <li>
+          <span class="step-num">01</span>
+          <div>
+            <h3>Elige una pieza</h3>
+            <p>Haz clic sobre una pieza de la caja de herramientas para armarla. Quedará resaltada mientras esté seleccionada.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <div>
+            <h3>Colócala en el plano</h3>
+            <p>Haz clic sobre una celda de la cuadrícula. Verás un contorno de previsualización: gris si cabe, rojo si la posición no es válida.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <div>
+            <h3>Gira si lo necesitas</h3>
+            <p>Con una pieza armada, pulsa el botón <span class="kbd">Girar</span> o la tecla <span class="kbd">R</span> para cambiar su orientación.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">04</span>
+          <div>
+            <h3>Lee la estabilidad</h3>
+            <p>Cada pieza se colorea sola: entre más conectada esté al suelo o a un pilar, más neutra se ve; entre más aislada quede, más roja.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">05</span>
+          <div>
+            <h3>Elimina o reinicia</h3>
+            <p>Haz clic sobre una pieza ya colocada para quitarla, o usa <span class="kbd">Reiniciar plano</span> para empezar de nuevo.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="legend-col">
+        <div class="legend-card">
+          <h3>Piezas disponibles</h3>
+          <ul class="piece-legend">
+            <li>
+              <span class="mini-symbol" data-symbol="pilar"></span>
+              <div><strong>Pilar</strong><span>Punto de apoyo. Siempre es estable por sí mismo, como una cimentación.</span></div>
+            </li>
+            <li>
+              <span class="mini-symbol" data-symbol="pared"></span>
+              <div><strong>Pared</strong><span>Necesita tocar el suelo, un pilar u otra pieza ya estable.</span></div>
+            </li>
+            <li>
+              <span class="mini-symbol" data-symbol="puerta"></span>
+              <div><strong>Puerta</strong><span>Se apoya igual que una pared; suele ir integrada a un muro.</span></div>
+            </li>
+            <li>
+              <span class="mini-symbol" data-symbol="ventana"></span>
+              <div><strong>Ventana</strong><span>Vano ligero; depende por completo de lo que la sostenga.</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="legend-card">
+          <h3>Escala de estabilidad</h3>
+          <div class="stability-bar" aria-hidden="true"></div>
+          <div class="stability-labels">
+            <span>Estable</span>
+            <span>Moderada</span>
+            <span>Crítica</span>
+          </div>
+          <p class="hint">El color no es fijo: se recalcula cada vez que agregas o quitas una pieza del plano.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ SECCIÓN 2: CONSTRUCTOR ============ -->
+  <section id="constructor" class="panel builder" aria-labelledby="constructor-titulo">
+    <div class="panel-heading">
+      <span class="panel-index">02</span>
+      <h2 id="constructor-titulo">Plano ejecutable</h2>
+    </div>
+
+    <div class="builder-layout">
+
+      <!-- Caja de herramientas -->
+      <aside class="toolbox" aria-label="Caja de herramientas">
+        <h3>Piezas</h3>
+        <button type="button" class="tool" data-type="pilar" data-w="1" data-h="1">
+          <span class="tool-symbol" data-symbol="pilar"></span>
+          <span class="tool-name">Pilar</span>
+          <span class="tool-code">P-01</span>
+        </button>
+        <button type="button" class="tool" data-type="pared" data-w="3" data-h="1">
+          <span class="tool-symbol" data-symbol="pared"></span>
+          <span class="tool-name">Pared</span>
+          <span class="tool-code">M-01</span>
+        </button>
+        <button type="button" class="tool" data-type="puerta" data-w="1" data-h="1">
+          <span class="tool-symbol" data-symbol="puerta"></span>
+          <span class="tool-name">Puerta</span>
+          <span class="tool-code">D-01</span>
+        </button>
+        <button type="button" class="tool" data-type="ventana" data-w="2" data-h="1">
+          <span class="tool-symbol" data-symbol="ventana"></span>
+          <span class="tool-name">Ventana</span>
+          <span class="tool-code">V-01</span>
+        </button>
+
+        <div class="toolbox-actions">
+          <button type="button" id="btn-rotate" class="ghost-btn" disabled>
+            Girar <span class="kbd">R</span>
+          </button>
+          <button type="button" id="btn-cancel" class="ghost-btn" disabled>
+            Cancelar
+          </button>
+        </div>
+      </aside>
+
+      <!-- Lienzo / plano -->
+      <div class="canvas-wrap">
+        <div class="canvas-toolbar">
+          <span class="canvas-title">PLANTA — NIVEL 1</span>
+          <span class="canvas-scale">ESC. 1:50</span>
+        </div>
+        <div class="grid" id="grid" role="grid" aria-label="Cuadrícula de construcción"></div>
+        <p class="ground-label">↑ Suelo / cimentación</p>
+      </div>
+
+      <!-- Panel de control -->
+      <aside class="control-panel" aria-label="Panel de control">
+        <div class="control-block">
+          <h3>Fondo del plano</h3>
+          <div class="swatches" id="swatches"></div>
+          <label class="custom-color-label">
+            Personalizado
+            <input type="color" id="custom-color" value="#ffffff">
+          </label>
+        </div>
+
+        <div class="control-block">
+          <h3>Lectura estructural</h3>
+          <dl class="readout">
+            <div>
+              <dt>Piezas colocadas</dt>
+              <dd id="stat-total">0</dd>
+            </div>
+            <div>
+              <dt>Estables</dt>
+              <dd id="stat-estable">0</dd>
+            </div>
+            <div>
+              <dt>Críticas</dt>
+              <dd id="stat-critica">0</dd>
+            </div>
+          </dl>
+        </div>
+
+        <button type="button" id="btn-reset" class="primary-btn">Reiniciar plano</button>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Trazado — un plano se sostiene por cómo se apoya, no por cuánto se dibuja.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
